@@ -23,7 +23,7 @@ var CmdAPI = &base.Command{
 		cmdRemoveOutbounds,
 		cmdListInbounds,
 		cmdListOutbounds,
-		cmdAddInboundUsers,
+		cmdAddInboundUsersFromConfig,
 		cmdRemoveInboundUsers,
 		cmdInboundUser,
 		cmdInboundUserCount,

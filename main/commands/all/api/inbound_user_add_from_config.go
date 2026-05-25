@@ -21,12 +21,12 @@ import (
 	"github.com/xtls/xray-core/main/commands/base"
 )
 
-var cmdAddInboundUsers = &base.Command{
+var cmdAddInboundUsersFromConfig = &base.Command{
 	CustomFlags: true,
-	UsageLine:   "{{.Exec}} api adu [--server=127.0.0.1:8080] <c1.json> [c2.json]...",
-	Short:       "Add users to inbounds",
+	UsageLine:   "{{.Exec}} api aduc [--server=127.0.0.1:8080] <c1.json> [c2.json]...",
+	Short:       "Add users to inbounds from JSON configs",
 	Long: `
-Add users to inbounds.
+Add users to inbounds. Accepts standard inbound configs in JSON format.
 Arguments:
 	-s, -server
 		The API server address. Default 127.0.0.1:8080
