@@ -2,7 +2,11 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 
 	"github.com/xtls/xray-core/common/protocol"
 
@@ -24,7 +28,7 @@ import (
 var cmdAddInboundUsersFromConfig = &base.Command{
 	CustomFlags: true,
 	UsageLine:   "{{.Exec}} api aduc [--server=127.0.0.1:8080] <c1.json> [c2.json]...",
-	Short:       "Add users to inbounds from JSON configs",
+	Short:       "Add users to inbounds from inbound configs",
 	Long: `
 Add users to inbounds. Accepts standard inbound configs in JSON format.
 Arguments:
@@ -32,6 +36,10 @@ Arguments:
 		The API server address. Default 127.0.0.1:8080
 	-t, -timeout
 		Timeout seconds to call API. Default 3
+	<config_json|file_path>
+		MUST be a valid standard inbound configuration in JSON format.
+		Everything except users (clients) config will be ignored.
+		Can be a raw JSON string, a file path (e.g. configs/inbound.json), or "stdin:".
 Example:
     {{.Exec}} {{.LongName}} --server=127.0.0.1:8080  c1.json c2.json
 `,
@@ -95,17 +103,35 @@ func extractInboundUsers(inb *core.InboundHandlerConfig) []*protocol.User {
 
 func extractInboundsConfig(unnamedArgs []string) []conf.InboundDetourConfig {
 	ins := make([]conf.InboundDetourConfig, 0)
+
 	for _, arg := range unnamedArgs {
-		r, err := loadArg(arg)
-		if err != nil {
-			base.Fatalf("failed to load %s: %s", arg, err)
+		var (
+			r   io.Reader
+			err error
+		)
+
+		switch {
+		case arg == "stdin:":
+			r = os.Stdin
+
+		case json.Valid([]byte(arg)):
+			r = strings.NewReader(arg)
+
+		default:
+			r, err = loadArg(arg)
+			if err != nil {
+				base.Fatalf("failed to load %s: %s", arg, err)
+			}
 		}
+
 		conf, err := serial.DecodeJSONConfig(r)
 		if err != nil {
 			base.Fatalf("failed to decode %s: %s", arg, err)
 		}
+
 		ins = append(ins, conf.InboundConfigs...)
 	}
+
 	return ins
 }
 
