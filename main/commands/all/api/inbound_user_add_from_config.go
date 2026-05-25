@@ -43,12 +43,16 @@ Arguments:
 Example:
     {{.Exec}} {{.LongName}} --server=127.0.0.1:8080  c1.json c2.json
 `,
-	Run: executeAddInboundUsers,
+	Run: executeAddInboundUsersFromConfig,
 }
 
-func executeAddInboundUsers(cmd *base.Command, args []string) {
+func executeAddInboundUsersFromConfig(cmd *base.Command, args []string) {
 	setSharedFlags(cmd)
 	cmd.Flag.Parse(args)
+	addInboundUsersFromConfig(cmd)
+}
+
+func addInboundUsersFromConfig(cmd *base.Command) {
 	unnamedArgs := cmd.Flag.Args()
 	inbs := extractInboundsConfig(unnamedArgs)
 

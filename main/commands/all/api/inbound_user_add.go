@@ -56,7 +56,24 @@ func executeAddInboundUser(cmd *base.Command, args []string) {
 	setSharedFlags(cmd)
 	cmd.Flag.Parse(args)
 	unnamed := cmd.Flag.Args()
-	if len(unnamed) < 5 {
+
+	// Backward compatibility:
+	if len(unnamed) > 0 {
+		legacyMode := true
+		for _, arg := range unnamed {
+			if _, err := os.Stat(arg); err != nil {
+				legacyMode = false
+				break
+			}
+		}
+		if legacyMode {
+			fmt.Fprintln(os.Stderr, "WARNING: `api adu <inbound config>` is deprecated. Use `api aduc <inbound config>` instead.")
+			addInboundUsersFromConfig(cmd) // aduc
+			return
+		}
+	}
+
+	if len(unnamed) != 5 {
 		base.Fatalf("usage: %s", cmd.UsageLine)
 	}
 
